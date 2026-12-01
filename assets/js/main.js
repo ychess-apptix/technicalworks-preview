@@ -80,14 +80,14 @@ if(iso){
 var tr=$("#cxt");
 if(tr){
  var sl=$$(".cx-s",tr),dots=$$("#cxd button"),pv=$("#cxp"),nx=$("#cxn"),cc=$("#cxc"),idx=0,tick=false;
- var go=function(i){i=Math.max(0,Math.min(sl.length-1,i));idx=i;var max=tr.scrollWidth-tr.clientWidth;tr.scrollTo({left:i===sl.length-1?max:Math.min(max,sl[i].offsetLeft-sl[0].offsetLeft),behavior:rm?"auto":"smooth"});pv.disabled=i===0;nx.disabled=i===sl.length-1;if(cc){cc.textContent="0"+(i+1)+" / 0"+sl.length;}dots.forEach(function(d,j){d.setAttribute("aria-current",j===i?"true":"false");});};
+ var go=function(i){i=(i+sl.length)%sl.length;idx=i;var max=tr.scrollWidth-tr.clientWidth;tr.scrollTo({left:i===sl.length-1?max:Math.min(max,sl[i].offsetLeft-sl[0].offsetLeft),behavior:rm?"auto":"smooth"});if(cc){cc.textContent="0"+(i+1)+" / 0"+sl.length;}dots.forEach(function(d,j){d.setAttribute("aria-current",j===i?"true":"false");});};
  var upd=function(){
   tick=false;var x=tr.scrollLeft,best=0,bd=1e9;
   sl.forEach(function(s,i){var d=Math.abs(s.offsetLeft-sl[0].offsetLeft-x);if(d<bd){bd=d;best=i;}});
   if(tr.scrollLeft+tr.clientWidth>=tr.scrollWidth-4){best=sl.length-1;}
   idx=best;
   dots.forEach(function(d,i){d.setAttribute("aria-current",i===idx?"true":"false");});
-  pv.disabled=idx===0;nx.disabled=idx===sl.length-1;if(cc){cc.textContent="0"+(idx+1)+" / 0"+sl.length;}
+  if(cc){cc.textContent="0"+(idx+1)+" / 0"+sl.length;}
  };
  tr.addEventListener("scroll",function(){if(!tick){tick=true;requestAnimationFrame(upd);}},{passive:true});
  pv.addEventListener("click",function(){go(idx-1);});
@@ -95,6 +95,16 @@ if(tr){
  dots.forEach(function(d,i){d.addEventListener("click",function(){go(i);});});
  window.addEventListener("resize",upd);
  upd();
+ /* auto-advance every 5s, looping 01>02>03>04>01; pauses on hover/focus/hidden tab */
+ var timer=null,paused=false,box=tr.closest(".cx")||tr;
+ var stop=function(){if(timer){clearInterval(timer);timer=null;}};
+ var start=function(){stop();if(!paused&&!document.hidden){timer=setInterval(function(){go(idx+1);},5000);}};
+ var hold=function(v){return function(){paused=v;start();};};
+ box.addEventListener("mouseenter",hold(true));box.addEventListener("mouseleave",hold(false));
+ box.addEventListener("focusin",hold(true));box.addEventListener("focusout",hold(false));
+ [pv,nx].concat(dots).forEach(function(b){b.addEventListener("click",start);});
+ document.addEventListener("visibilitychange",start);
+ start();
 }
 
 /* ---------- contact form (no backend in this build) ---------- */
