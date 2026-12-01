@@ -619,3 +619,6 @@ body:has(#cform) .follow{display:none}
  .st-n b{font-size:18px}
  .totop{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 }
+
+/* security page: wide rooftop antenna photo, keep the top of the antenna visible */
+.photo.mt-l[data-src$="antenna.jpg"]>img{object-position:50% 0%}
